@@ -1,5 +1,5 @@
 public class Main {
-    public static void main(string[] args) throws Expection{
+    public static void main(String[] args) throws Exception{
 
 
 

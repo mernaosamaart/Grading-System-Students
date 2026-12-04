@@ -1,12 +1,12 @@
-public class administration extends Person{
+public class Administration extends Person{
 
     public administration (){
 
         
     }
 
-@override 
- public getRole(){
+@Override 
+ public String getRole(){
    return "Administration";
  }
 

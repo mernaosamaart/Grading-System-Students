@@ -1,4 +1,4 @@
-public class enrollment{
+public class Enrollment{
 
     public enrollment (){
 

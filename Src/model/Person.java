@@ -1,10 +1,10 @@
 public class Person {
     protected String id;
-    protected tring name;
-    protected string email;
-    protected string phone;
+    protected String name;
+    protected String email;
+    protected String phone;
 
-    public person (string id,string name,string email,string phone){
+    public Person (String id,String name,String email,String phone){
 
         this.id = id ;
         this.name = name ;
@@ -13,8 +13,8 @@ public class Person {
         
     }
 
-    public getRole(){
-        return "person";
+    public String getRole(){
+        return "Person";
     }
 
 

@@ -1,12 +1,12 @@
-public class instructor extends Person{
+public class Instructor extends Person{
 
     public instructor (){
 
         
     }
 
-@override 
- public getRole(){
+@Override 
+ public String getRole(){
    return "Instructor";
  }
 

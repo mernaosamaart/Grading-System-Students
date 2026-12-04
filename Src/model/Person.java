@@ -1,6 +1,6 @@
-public class person {
-    protected string id;
-    protected string name;
+public class Person {
+    protected String id;
+    protected tring name;
     protected string email;
     protected string phone;
 

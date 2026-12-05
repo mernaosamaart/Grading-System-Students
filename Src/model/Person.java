@@ -1,8 +1,10 @@
+package Model;
 public class Person {
     protected String id;
     protected String name;
     protected String email;
     protected String phone;
+    
 
     public Person (String id,String name,String email,String phone){
 

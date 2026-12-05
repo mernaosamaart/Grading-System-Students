@@ -1,7 +1,10 @@
   
+ package Model;
  import java.util.ArrayList;
  import java.util.Collections;
  import java.util.List;
+
+import java.time.LocalDate;
 
  public class Student extends Person{   
     private List<Enrollment> registeredCourses; 

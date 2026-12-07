@@ -17,7 +17,7 @@ public class StudentRepository {
 
     private final Map<String, Student> students = new HashMap<>();
 
-    private static final String FILE_PATH = "data/students.csv";
+    private static final String FILE_PATH = "Data/students.csv";
 
     public StudentRepository() {
         loadFromCSV();

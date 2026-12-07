@@ -41,7 +41,7 @@ public class Person {
     }
 
 
-    public String getphone (){
+    public String getPhone (){
         return this.phone;
     }
 

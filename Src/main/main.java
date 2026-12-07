@@ -8,7 +8,7 @@ import enums.AcademicTitle;
 import enums.Assessment;
 import enums.EnrollmentStatus;
 import Data.*;
-
+import java.util.*;
 import java.util.List;
 import java.util.Scanner;
 import Repository.InstructorRepository;
@@ -150,14 +150,14 @@ public class main {
         }
     }
 
-    private static void displayAllStudents() {
+    private static Void displayAllStudents() {
         System.out.println("\n--- All Students ---");
 
         List<Student> students = gradingSystem.getAllStudents();
 
         if (students.isEmpty()) {
             System.out.println("No students found.");
-            return;
+            return null;
         }
 
         for (Student student : students) {
@@ -257,7 +257,7 @@ public class main {
         } while (choice != 0);
     }
 
-    private static void addStudent() {
+    private static Void addStudent() {
 
         System.out.print("Enter ID: ");
         String id = scanner.nextLine();
@@ -278,7 +278,7 @@ public class main {
         System.out.println("Student added successfully.");
     }
 
-    private static void searchStudent() {
+    private static Void searchStudent() {
 
         System.out.print("Enter Student ID: ");
         String id = scanner.nextLine();
@@ -290,9 +290,10 @@ public class main {
         } else {
             System.out.println("Student not found.");
         }
+        return null;
     }
 
-    private static void editStudent() {
+    private static Void editStudent() {
 
         System.out.print("Enter Student ID: ");
         String id = scanner.nextLine();
@@ -301,7 +302,7 @@ public class main {
 
         if (existingStudent == null) {
             System.out.println("Student not found.");
-            return;
+            return null;
         }
 
         System.out.print("Enter New Name: ");
@@ -322,7 +323,7 @@ public class main {
         }
     }
 
-    private static void deleteStudent() {
+    private static Void deleteStudent() {
 
         System.out.print("Enter Student ID: ");
         String id = scanner.nextLine();
@@ -332,23 +333,24 @@ public class main {
         } else {
             System.out.println("Student not found.");
         }
+        return null;
     }
 
-    private static void displayAllStudents() {
+    private static Void getAllStudents() {
 
         List<Student> students = gradingSystem.getAllStudents();
 
         if (students.isEmpty()) {
             System.out.println("No students found.");
-            return;
+            return null;
         }
 
         for (Student student : students) {
-            displayStudent(student);
+            getAllStudents(student);
         }
     }
 
-    private static void displayStudent(Student student) {
+    private static Void getAllStudents(Student student) {
 
         System.out.println("------------------------------");
         System.out.println("ID: " + student.getId());
@@ -359,7 +361,7 @@ public class main {
 
     // ================= INSTRUCTOR MENU =================
 
-    private static void instructorMenu() {
+    private static Void instructorMenu() {
 
         int choice;
 
@@ -400,7 +402,7 @@ public class main {
         } while (choice != 0);
     }
 
-    private static void addInstructor() {
+    private static Void addInstructor() {
 
         System.out.print("Enter ID: ");
         String id = scanner.nextLine();
@@ -422,7 +424,7 @@ public class main {
         System.out.println("Instructor added successfully.");
     }
 
-    private static void searchInstructor() {
+    private static Void searchInstructor() {
 
         System.out.print("Enter Instructor ID: ");
         String id = scanner.nextLine();
@@ -436,7 +438,7 @@ public class main {
         }
     }
 
-    private static void editInstructor() {
+    private static Void editInstructor() {
 
         System.out.print("Enter Instructor ID: ");
         String id = scanner.nextLine();
@@ -480,28 +482,30 @@ public class main {
         }
     }
 
-    private static void displayAllInstructors() {
+    private static Void displayAllInstructors() {
 
         List<Instructor> instructors =
                 gradingSystem.getAllInstructors();
 
         if (instructors.isEmpty()) {
             System.out.println("No instructors found.");
-            return;
+            return null;
         }
 
         for (Instructor instructor : instructors) {
             displayInstructor(instructor);
         }
+        return null;
     }
 
-    private static void displayInstructor(Instructor instructor) {
+    private static Void displayInstructor(Instructor instructor) {
 
         System.out.println("------------------------------");
         System.out.println("ID: " + instructor.getId());
         System.out.println("Name: " + instructor.getName());
         System.out.println("Email: " + instructor.getEmail());
         System.out.println("Phone: " + instructor.getPhone());
+        return null;
     }
 
     // ================= INPUT =================

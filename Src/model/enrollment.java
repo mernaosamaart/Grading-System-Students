@@ -1,6 +1,8 @@
+package Model;
+
 public class Enrollment{
 
-    public enrollment (){
+    public Enrollment (){
 
         
     }

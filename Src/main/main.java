@@ -2,10 +2,17 @@ package main;
 
 import Model.Instructor;
 import Model.Student;
+import Model.Administration;
 import Service.GradingSystem;
+import enums.AcademicTitle;
+import enums.Assessment;
+import enums.EnrollmentStatus;
+import Data.*;
 
 import java.util.List;
 import java.util.Scanner;
+import Repository.InstructorRepository;
+import Repository.StudentRepository;
 
 public class main {
 
@@ -84,7 +91,7 @@ public class main {
         System.out.println("Student added successfully.");
     }
 
-    private static void searchStudent() {
+    private static void getStudentById() {
         System.out.println("\n--- Search Student ---");
 
         System.out.print("Enter Student ID: ");
@@ -99,7 +106,6 @@ public class main {
         }
     }
 
-    private static void editStudent() {
         System.out.println("\n--- Edit Student ---");
 
         System.out.print("Enter Student ID: ");
@@ -210,7 +216,7 @@ public class main {
 
     // ================= STUDENT MENU =================
 
-    private static void studentMenu() {
+    private static Void studentMenu() {
 
         int choice;
 

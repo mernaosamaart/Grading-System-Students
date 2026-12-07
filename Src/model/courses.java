@@ -1,6 +1,7 @@
-public class courses{
+package Model;
+public class Courses{
 
-    public courses (){
+    public Courses (){
 
         
     }

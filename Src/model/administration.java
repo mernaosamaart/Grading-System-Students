@@ -1,14 +1,16 @@
-public class Administration extends Person{
+package Model;
 
-    public administration (){
+public class Administration extends Person {
 
-        
+
+
+    public Administration() {
+        super("", "", "", "");
     }
 
-@Override 
- public String getRole(){
-   return "Administration";
- }
-
+    @Override
+    public String getRole() {
+        return "Administration";
+    }
 
 }

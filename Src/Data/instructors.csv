@@ -1,0 +1,11 @@
+ID,Name,Email,Phone,AcademicTitle,Department
+I101,Ahmed Mohamed,ahmed.mohamed@example.com,01012345678,Professor,Computer Engineering
+I102,Mona Hassan,mona.hassan@example.com,01023456789,Associate Professor,Electrical Engineering
+I103,Omar Ali,omar.ali@example.com,01134567890,Assistant Professor,Mechanical Engineering
+I104,Nour Ibrahim,nour.ibrahim@example.com,01245678901,Lecturer,Civil Engineering
+I105,Youssef Samir,youssef.samir@example.com,01056789012,Professor,Communications Engineering
+I106,Salma Adel,salma.adel@example.com,01167890123,Associate Professor,Computer Science
+I107,Karim Mostafa,karim.mostafa@example.com,01278901234,Lecturer,Production Engineering
+I108,Hana Mahmoud,hana.mahmoud@example.com,01089012345,Assistant Professor,Architecture
+I109,Mahmoud Tarek,mahmoud.tarek@example.com,01190123456,Professor,Power Engineering
+I110,Farah Khaled,farah.khaled@example.com,01201234567,Lecturer,Biomedical Engineering

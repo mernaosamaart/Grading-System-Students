@@ -17,7 +17,10 @@ public class Student extends Person {
     }
     public void removeEnrollment(Enrollment enrollment){ registeredCourses.remove(enrollment); }
     public double getCourseGrade(String courseCode){
-        for(Enrollment e:registeredCourses) if(e.getCourse().getCourseCode().equalsIgnoreCase(courseCode) && e.getStatus()==enums.EnrollmentStatus.ACTIVE && e.hasAllMarks()) return e.calculateFinalGrade();
+        for(Enrollment e:registeredCourses)
+         if(e.getCourse().getCourseCode().equalsIgnoreCase(courseCode)
+             && e.getStatus()==enums.EnrollmentStatus.ACTIVE && e.hasAllMarks())
+             return e.calculateFinalGrade();
         return -1.0;
     }
     public double getTotalGrades(){

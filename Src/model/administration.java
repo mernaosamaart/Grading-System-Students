@@ -3,7 +3,6 @@ import java.util.List;
 import Service.GradingSystem;
 
 public class Administration extends Person{
-  private String adminLevel;
   private GradingSystem gradingSystem;
 
   public Administration(String id, String name, String email, String phone, GradingSystem gradingsystem){

@@ -66,13 +66,13 @@ import java.util.*;
         try(BufferedReader r=Files.newBufferedReader(p))
         {String line;while((line=r.readLine())!=null)
             {String[] d=CsvUtil.parse(line);if(d.length!=8||d[0].equalsIgnoreCase("enrollmentId"))continue;
-            Student s=students.getStudentById(d[1]);Course c=courses.getCourseByCode(d[2]);
+            Student s=students.getStudentById(d[1]);Courses c=courses.getCourseById(d[2]);
             if(s==null||c==null){System.out.println("Skipped enrollment with missing student/course: "+d[0]);continue;}
             Enrollment e=new Enrollment(d[0],s,c,LocalDate.parse(d[3]));
         if(!d[5].isBlank())e.addMark(AssessmentType.EXAM,Double.parseDouble(d[5]));
         if(!d[6].isBlank())e.addMark(AssessmentType.ASSIGNMENT,Double.parseDouble(d[6]));
         if(!d[7].isBlank())e.addMark(AssessmentType.PROJECT,Double.parseDouble(d[7]));
-        e.setStatusFromRepository(EnrollmentStatus.valueOf(d[4]));enrollments.put(e.getEnrollmentId(),e);s.registerCourse(e);}}
+        e.setStatusFromRepository(EnrollmentStatus.valueOf(d[4]));enrollments.put(e.getEnrollmentId(),e);s.getRegisteredCourses().add(e);}}
 
         catch(IOException|IllegalArgumentException e)
         {System.out.println("Could not load enrollments: "+e.getMessage());}}

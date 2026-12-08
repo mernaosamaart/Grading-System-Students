@@ -18,7 +18,7 @@ public class GradingSystem {
     public GradingSystem() {
         studentRepository = new StudentRepository();
         instructorRepository = new InstructorRepository();
-        coursesRepository = new CoursesRepository();
+        coursesRepository = new CoursesRepository(instructorRepository);
     }
 
     // Add a student

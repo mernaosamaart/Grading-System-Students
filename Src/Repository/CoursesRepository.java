@@ -17,7 +17,7 @@ import java.util.*;
         return false;courses.put(c.getCourseCode(),c);
         saveToCSV();
         return true;}
-    public Courses getCourseByCode(String code)
+    public Courses getCourseById(String code)
     {return courses.get(code);}
 
     public boolean editCourse(String code,Courses updated)
@@ -30,7 +30,8 @@ import java.util.*;
     public boolean deleteCourse(String code)
     {if(courses.remove(code)==null)return false;saveToCSV();return true;}
    
-    public List<Courses> getAllCourses(){return new ArrayList<>(courses.values());}
+    public ArrayList<Courses> getAllCourses()
+    {return new ArrayList<>(courses.values());}
     private void saveToCSV()
 
     {try{Path p=Path.of(FILE);Files.createDirectories(p.getParent());

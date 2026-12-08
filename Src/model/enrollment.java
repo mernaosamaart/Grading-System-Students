@@ -1,5 +1,5 @@
 package Model;
-import enums.Assessment;
+import enums.AssessmentType;
 import enums.EnrollmentStatus;
 import java.time.LocalDate;
 import java.util.Collections;
@@ -11,7 +11,7 @@ public class Enrollment {
     private Courses course;
     private LocalDate enrollmentDate;
     private EnrollmentStatus status;
-    private final Map<Assessment, Double> marks = new EnumMap<>(Assessment.class);
+    private final Map<AssessmentType, Double> marks = new EnumMap<>(AssessmentType.class);
 
     public Enrollment(String enrollmentId, Student student, Courses course, LocalDate enrollmentDate) {
         this.enrollmentId = enrollmentId;
@@ -35,14 +35,14 @@ public class Enrollment {
         status = EnrollmentStatus.WITHDRAWN;
     }
 
-    public void addMark(Assessment assessment, double mark) {
-        if (assessment == null) {
-            throw new IllegalArgumentException("Assessment cannot be null.");
+    public void addMark(AssessmentType assessmentType, double mark) {
+        if (assessmentType == null) {
+            throw new IllegalArgumentException("Assessment type cannot be null.");
         }
         if (mark < 0 || mark > 100) {
             throw new IllegalArgumentException("Mark must be between 0 and 100.");
         }
-        marks.put(assessment, mark);
+        marks.put(assessmentType, mark);
     }
 
     public Map<Assessment, Double> getMarks() {

@@ -2,7 +2,6 @@ package Model;
 import enums.AssessmentType;
 import enums.EnrollmentStatus;
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 public class Enrollment {
@@ -11,53 +10,36 @@ public class Enrollment {
     private Courses course;
     private LocalDate enrollmentDate;
     private EnrollmentStatus status;
-    private final Map<AssessmentType, Double> marks = new EnumMap<>(AssessmentType.class);
-
-    public Enrollment(String enrollmentId, Student student, Courses course, LocalDate enrollmentDate) {
-        this.enrollmentId = enrollmentId;
-        this.student = student;
-        this.course = course;
-        this.enrollmentDate = enrollmentDate;
-        this.status = EnrollmentStatus.ACTIVE;
+    private final Map<AssessmentType,Double> marks = new EnumMap<>(AssessmentType.class);
+    public Enrollment(String id,Student student,Courses course,LocalDate date){
+        enrollmentId=id; this.student=student; this.course=course; enrollmentDate=date; status=EnrollmentStatus.ACTIVE;
     }
-
-    public String getEnrollmentId() { return enrollmentId; }
-    public Student getStudent() { return student; }
-    public Courses getCourse() { return course; }
-    public LocalDate getEnrollmentDate() { return enrollmentDate; }
-    public EnrollmentStatus getStatus() { return status; }
-
-    public boolean isWithdrawn() {
-        return status == EnrollmentStatus.WITHDRAWN;
+    public String getEnrollmentId()
+    { return enrollmentId; }
+    public Student getStudent()
+    { return student; }
+    public Courses  getCourse()
+    { return course; }
+    public LocalDate getEnrollmentDate()
+    { return enrollmentDate; }
+    public EnrollmentStatus getStatus()
+    { return status; }
+    public Map<AssessmentType,Double> getMarks()
+    { return new EnumMap<>(marks); }
+    public Double getMark(AssessmentType type)
+    { return marks.get(type); }
+    public boolean addMark(AssessmentType type,double mark){
+        if(type==null || mark<0 || mark>100 || status==EnrollmentStatus.WITHDRAWN) return false;
+        marks.put(type,mark); return true;
     }
-
-    public void withdraw() {
-        status = EnrollmentStatus.WITHDRAWN;
-    }
-
-    public void addMark(AssessmentType assessmentType, double mark) {
-        if (assessmentType == null) {
-            throw new IllegalArgumentException("Assessment type cannot be null.");
-        }
-        if (mark < 0 || mark > 100) {
-            throw new IllegalArgumentException("Mark must be between 0 and 100.");
-        }
-        marks.put(assessmentType, mark);
-    }
-
-    public Map<Assessment, Double> getMarks() {
-        return Collections.unmodifiableMap(marks);
-    }
-
-    // The current project does not define assessment weights, so entered marks are averaged equally.
-    public double calculateFinalGrade() {
-        if (marks.isEmpty()) {
-            return 0.0;
-        }
-        double total = 0.0;
-        for (double mark : marks.values()) {
-            total += mark;
-        }
-        return total / marks.size();
+    public void withdraw(){ status=EnrollmentStatus.WITHDRAWN; }
+    public void setStatusFromRepository(EnrollmentStatus value){ if(value!=null) status=value; }
+    public boolean hasAllMarks(){ return marks.containsKey(AssessmentType.EXAM) && marks.containsKey(AssessmentType.ASSIGNMENT) && marks.containsKey(AssessmentType.PROJECT); }
+    public double calculateFinalGrade(){
+        double total=0;
+        if(marks.containsKey(AssessmentType.EXAM)) total+=marks.get(AssessmentType.EXAM)*0.50;
+        if(marks.containsKey(AssessmentType.ASSIGNMENT)) total+=marks.get(AssessmentType.ASSIGNMENT)*0.20;
+        if(marks.containsKey(AssessmentType.PROJECT)) total+=marks.get(AssessmentType.PROJECT)*0.30;
+        return total;
     }
 }

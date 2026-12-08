@@ -4,6 +4,7 @@ import Service.GradingSystem;
 
 public class Administration extends Person{
   private GradingSystem gradingSystem;
+  private String adminLevel;
 
   public Administration(String id, String name, String email, String phone, GradingSystem gradingsystem){
     super(id, name, email, phone);

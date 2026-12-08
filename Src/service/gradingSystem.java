@@ -17,7 +17,7 @@ public class GradingSystem implements StatisticsProvider {
     courseRepository=new CoursesRepository(instructorRepository);
     enrollmentRepository=new EnrollmentRepository(studentRepository,courseRepository);}
  // Student operations
- public Student addStudent(Student s)
+ public boolean addStudent(Student s)
  {return studentRepository.addStudent(s);} 
  public Student getStudentById(String id)
  {return studentRepository.getStudentById(id);}

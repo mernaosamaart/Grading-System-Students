@@ -9,7 +9,11 @@ public class Courses {
     private int creditHours;
     private final List<Assessment> assessments = new ArrayList<>();
     public Courses(String courseCode,String title,Instructor instructor,int creditHours){
-        this.courseCode=courseCode; this.title=title; this.instructor=instructor; this.creditHours=creditHours;
+        this.courseCode=courseCode; 
+        this.title=title;
+        this.instructor=instructor; 
+        this.creditHours=creditHours;
+        
         addAssessment(new Exam(courseCode+"-EX","Final Exam",100,0.50,LocalDate.of(2027,1,10)));
         addAssessment(new Assignment(courseCode+"-AS","Course Assignment",100,0.20,LocalDate.of(2026,12,20)));
         addAssessment(new Project(courseCode+"-PR","Course Project",100,0.30,LocalDate.of(2027,1,5)));

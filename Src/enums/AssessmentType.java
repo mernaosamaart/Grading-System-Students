@@ -1,6 +1,6 @@
 package enums;
 
-public enum Assessment {
+public enum AssessmentType {
     EXAM,
     ASSIGNMENT,
     PROJECT

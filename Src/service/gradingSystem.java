@@ -1,20 +1,24 @@
 
 package Service;
+import Model.Courses;
 import Model.Instructor;
 import Model.Student;
 import Repository.StudentRepository;
 import Repository.InstructorRepository;
+import Repository.CoursesRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class GradingSystem {
 
     private StudentRepository studentRepository;
     private InstructorRepository instructorRepository;
-
+    private CoursesRepository coursesRepository;
     public GradingSystem() {
         studentRepository = new StudentRepository();
         instructorRepository = new InstructorRepository();
+        coursesRepository = new CoursesRepository();
     }
 
     // Add a student
@@ -63,7 +67,57 @@ public class GradingSystem {
     public List<Instructor> getAllInstructors() {
         return instructorRepository.getAllInstructors();
     }
+    // Add Course
+    public boolean addCourse(Courses course) {
 
+    return coursesRepository.addCourse(course);
+    }
+
+
+    // Get Course
+    public Courses getCourseById(String courseId) {
+
+    return coursesRepository.getCourseById(courseId);
+    }
+
+
+    // Edit Course
+    public boolean editCourse(String courseId, Courses updatedCourse) {
+
+    return coursesRepository.editCourse(courseId, updatedCourse);
+    }
+
+
+    // Delete Course
+    public boolean deleteCourse(String courseId) {
+
+    return coursesRepository.deleteCourse(courseId);
+    }
+
+
+    // Get All Courses
+    public ArrayList<Courses> getAllCourses() {
+
+    return coursesRepository.getAllCourses();
+    }
+
+
+    // Assign Instructor to Course
+    public boolean assignInstructor(String courseId, String instructorId) {
+
+    Courses course = coursesRepository.getCourseById(courseId);
+
+    Instructor instructor =
+            instructorRepository.getInstructorById(instructorId);
+
+    if (course == null || instructor == null) {
+        return false;
+    }
+
+    course.setInstructor(instructor);
+
+    return true;
+}
     
 
 }

@@ -1,5 +1,5 @@
 package Model;
-public class Person {
+public abstract class Person {
     protected String id;
     protected String name;
     protected String email;

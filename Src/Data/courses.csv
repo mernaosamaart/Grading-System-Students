@@ -1,0 +1,21 @@
+courseCode,title,instructorId,creditHours
+SBEG107,Object-Oriented Programming,I106,3
+CSE101,Programming Fundamentals,I101,3
+CSE102,Data Structures,I101,3
+CSE201,Algorithms,I106,3
+CSE202,Database Systems,I106,3
+ECE101,Digital Logic Design,I102,3
+ECE201,Circuit Analysis,I102,3
+ECE202,Signals and Systems,I102,3
+MEE101,Engineering Mechanics,I103,3
+MEE201,Thermodynamics,I103,3
+CVE101,Engineering Drawing,I104,2
+CVE201,Structural Analysis,I104,3
+COM101,Communication Systems,I105,3
+COM201,Digital Communications,I105,3
+ARC101,Architectural Design,I108,2
+PWR101,Electrical Machines,I109,3
+BME101,Introduction to Biomedical Engineering,I110,3
+MAT101,Engineering Mathematics I,I107,3
+MAT201,Probability and Statistics,I107,3
+HUM101,Technical Writing and Communication,I104,2

@@ -519,3 +519,26 @@ public class main {
         }
     }
 }
+
+// public boolean assignInstructor(String courseId, String instructorId) {
+
+//     Course course = courseRepository.getCourseById(courseId);
+
+//     Instructor instructor =
+//             instructorRepository.getInstructorById(instructorId);
+
+//     if (course == null || instructor == null) {
+//         return false;
+//     }
+
+//     course.setInstructor(instructor);
+
+//     return true;
+// }
+
+
+}
+
+
+
+

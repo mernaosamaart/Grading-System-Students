@@ -1,16 +1,35 @@
-package Model;
+import java.util.List;
+import servise.GradingSystem;
 
-public class Administration extends Person {
+public class Administration extends Person{
+  private String adminLevel;
+  private GradingSystem gradingSystem;
 
+  public Administration(String id, String name, String email, String phone, GradingSystem gradingsystem){
+    super(id, name, email, phone);
+    this.adminLevel = "Admin";
+    this.gradingSystem = gradingSystem;  
+  } 
 
+ public void assignInstructor(Courses course , Instructor instructor){
+   course.setInstructor(instructor);
+   }
 
-    public Administration() {
-        super("", "", "", "");
-    }
+ public void addCourse(Courses course){
+  gradingSystem.addCourse(course);
+  }
+  
+  public void deleteCourse(String courseCode){
+    gradingSystem.deleteCourse(courseCode);
+  }
 
-    @Override
-    public String getRole() {
-        return "Administration";
-    }
+  public List<Courses> getAllCourses(){
+    return gradingSystem.getAllCourses();
+  }
+
+@Override 
+ public String getRole(){
+   return "Administration";
+ }
 
 }

@@ -17,37 +17,64 @@ public class GradingSystem implements StatisticsProvider {
     courseRepository=new CoursesRepository(instructorRepository);
     enrollmentRepository=new EnrollmentRepository(studentRepository,courseRepository);}
  // Student operations
+
  public boolean addStudent(Student s)
  {return studentRepository.addStudent(s);} 
+ 
+
  public Student getStudentById(String id)
  {return studentRepository.getStudentById(id);}
+
+ 
   public boolean editStudent(String id,Student s)
   {return studentRepository.editStudent(id,s);}
+
+
   public boolean deleteStudent(String id)
   {if(!enrollmentRepository.getByStudent(id).isEmpty())
     return false;
     return studentRepository.deleteStudent(id);} 
+
+
  public List<Student> getAllStudents()
  {return studentRepository.getAllStudents();}
+
  // Instructor operations
+
+
  public boolean addInstructor(Instructor i)
  {return instructorRepository.addInstructor(i);}
+
+
   public Instructor getInstructorById(String id)
   {return instructorRepository.getInstructorById(id);} 
+
+
   public boolean editInstructor(String id,Instructor i)
   {return instructorRepository.editInstructor(id,i);} 
+
+  
   public boolean deleteInstructor(String id)
   {for(Courses c:courseRepository.getAllCourses())
     if(c.getInstructor()!=null&&c.getInstructor().getId().equals(id))
     return false;return instructorRepository.deleteInstructor(id);} 
+
+
  public List<Instructor> getAllInstructors()
  {return instructorRepository.getAllInstructors();}
+
  // Course operations
+
+ 
  public boolean addCourse(Courses c)
  {if(c==null||c.getInstructor()!=null&&instructorRepository.getInstructorById(c.getInstructor().getId())==null)
     return false;return courseRepository.addCourse(c);} 
+
+
  public Courses getCourseById(String code)
  {return courseRepository.getCourseById(code);} 
+
+
  public boolean editCourse(String code,Courses c)
  {if(c==null||c.getInstructor()!=null&&instructorRepository.getInstructorById(c.getInstructor().getId())==null)
     return false;
@@ -56,6 +83,8 @@ public class GradingSystem implements StatisticsProvider {
         return false;if(old.getInstructor()!=null)old.getInstructor().removeCourse(old);
     if(c.getInstructor()!=null)c.getInstructor().addCourse(c);
     return courseRepository.editCourse(code,c);} 
+
+
  public boolean deleteCourse(String code)
     {for(Enrollment e:enrollmentRepository.getByCourse(code))
     if(e.getStatus()==EnrollmentStatus.ACTIVE)
@@ -67,8 +96,13 @@ public class GradingSystem implements StatisticsProvider {
             enrollmentRepository.deleteEnrollment(e.getEnrollmentId());
     if(c.getInstructor()!=null)c.getInstructor().removeCourse(c);
         return courseRepository.deleteCourse(code);} 
+
+
  public List<Courses> getAllCourses()
     {return courseRepository.getAllCourses();}
+
+
+
  public boolean assignInstructor(String code,String instructorId)
     {Courses c=courseRepository.getCourseById(code);
     Instructor i=instructorRepository.getInstructorById(instructorId);
@@ -76,30 +110,48 @@ public class GradingSystem implements StatisticsProvider {
         return false;
     if(c.getInstructor()!=null)c.getInstructor().removeCourse(c);c.setInstructor(i);i.addCourse(c);
         return courseRepository.editCourse(code,c);}
+
+
  // Enrollment operations
+
+
  public boolean enrollStudent(String studentId,String courseCode,String enrollmentId)
     {Student s=studentRepository.getStudentById(studentId);
     Courses c=courseRepository.getCourseById(courseCode);
     if(s==null||c==null||c.getInstructor()==null)return false;
         return enrollmentRepository.addEnrollment(new Enrollment(enrollmentId,s,c,java.time.LocalDate.now()));}
+
+
  public boolean withdrawStudent(String studentId,String courseCode)
     {for(Enrollment e:enrollmentRepository.getByStudent(studentId))
     if(e.getCourse().getCourseCode().equals(courseCode)&&e.getStatus()==EnrollmentStatus.ACTIVE)
     {e.withdraw();return enrollmentRepository.editEnrollment(e.getEnrollmentId(),e);}
     return false;}
+
+    
  public Enrollment getEnrollmentById(String id)
     {return enrollmentRepository.getEnrollmentById(id);} 
+
+
  public List<Enrollment> getAllEnrollments()
     {return enrollmentRepository.getAllEnrollments();} 
+
+
  public List<Enrollment> getEnrollmentsByStudent(String id)
     {return enrollmentRepository.getByStudent(id);} 
+
+
  public List<Enrollment> getEnrollmentsByCourse(String code)
     {return enrollmentRepository.getByCourse(code);}
+
+
  public List<Courses> getCoursesByInstructor(String instructorId)
  {List<Courses> result=new ArrayList<>();
     for(Courses c:courseRepository.getAllCourses())
         if(c.getInstructor()!=null&&c.getInstructor().getId().equals(instructorId))result.add(c);
             return result;}
+
+
  public List<Student> getStudentsInInstructorCourse(String instructorId,String courseCode)
     {Courses c=courseRepository.getCourseById(courseCode);
     if(c==null||c.getInstructor()==null||!c.getInstructor().getId().equals(instructorId))
@@ -107,7 +159,12 @@ public class GradingSystem implements StatisticsProvider {
     for(Enrollment e:enrollmentRepository.getByCourse(courseCode))
         if(e.getStatus()==EnrollmentStatus.ACTIVE)unique.put(e.getStudent().getId(),e.getStudent());
             return new ArrayList<>(unique.values());}
+
+
+
  // Grade operations: marks are percentages out of 100; weights 50/20/30
+
+
  public boolean recordMark(String studentId,String courseCode,AssessmentType type,double mark)
     {if(mark<0||mark>100||type==null)
         return false;for(Enrollment e:enrollmentRepository.getByStudent(studentId))
@@ -115,17 +172,25 @@ public class GradingSystem implements StatisticsProvider {
                 {if(!e.addMark(type,mark))
                     return false;return enrollmentRepository.editEnrollment(e.getEnrollmentId(),e);}
             return false;}
+
+
  public boolean recordMark(String enrollmentId,AssessmentType type,double mark)
     {Enrollment e=enrollmentRepository.getEnrollmentById(enrollmentId);
     if(e==null||mark<0||mark>100||!e.addMark(type,mark))
         return false;
     return enrollmentRepository.editEnrollment(enrollmentId,e);}
+
+
  public double getCourseGrade(String studentId,String courseCode)
     {for(Enrollment e:enrollmentRepository.getByStudent(studentId))
         if(e.getCourse().getCourseCode().equals(courseCode)&&e.getStatus()==EnrollmentStatus.ACTIVE&&e.hasAllMarks())
             return e.calculateFinalGrade();
         return -1;}
+
+        
  // GPA scale 4.0: grade bands are documented in README
+
+
  public double gradePoints(double percentage)
      {if(percentage>=90)
         return 4.0;
@@ -153,16 +218,25 @@ public class GradingSystem implements StatisticsProvider {
         {if(e.getStatus()==EnrollmentStatus.ACTIVE&&e.hasAllMarks())
             {int ch=e.getCourse().getCreditHours();weighted+=gradePoints(e.calculateFinalGrade())*ch;credits+=ch;}}
             return credits==0?0:weighted/credits;}
+
+
+            
  public Transcript getStudentTranscript
     (String studentId){Student s=studentRepository.getStudentById(studentId);
     if(s==null)return null;
         return new Transcript
     (s,enrollmentRepository.getByStudent(studentId),getGPA(studentId));}
+
+
+    
  public List<Student> getTopStudents(String courseCode,int n)
     {return enrollmentRepository.getByCourse(courseCode).stream().
         filter(e->e.getStatus()==EnrollmentStatus.ACTIVE&&e.hasAllMarks()).
         sorted((a,b)->Double.compare(b.calculateFinalGrade(),a.calculateFinalGrade()))
         .limit(Math.max(0,n)).map(Enrollment::getStudent).collect(Collectors.toList());}
+
+
+
  public List<Student> getStudentsAtRisk()
     {Set<String> ids=new LinkedHashSet<>();
         List<Student> result=new ArrayList<>();
@@ -171,7 +245,11 @@ public class GradingSystem implements StatisticsProvider {
                 e.calculateFinalGrade()<=50&&
                 ids.add(e.getStudent().getId()))result.add(e.getStudent());
     return result;}
+
+
+    
 @Override
+
  public CourseStatistics getCourseStatistics(String courseCode)
  {List<Double> grades=enrollmentRepository.getByCourse(courseCode)
     .stream().filter(e->e.getStatus()==EnrollmentStatus.ACTIVE&&e.hasAllMarks())

@@ -4,52 +4,204 @@ import Model.Instructor;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
- public class CoursesRepository {
-    private final Map<String,Courses> courses=new LinkedHashMap<>();
+
+public class CoursesRepository {
+
+    private final Map<String, Courses> courses = new LinkedHashMap<>();
+
     private final InstructorRepository instructors;
-    private static final String FILE="Data/courses.csv";
 
-    public CoursesRepository(InstructorRepository instructors)
-    {this.instructors=instructors;
-    loadFromCSV();}
-    public boolean addCourse(Courses c)
-    {if(c==null||courses.containsKey(c.getCourseCode()))
-        return false;courses.put(c.getCourseCode(),c);
+    private static final String FILE = "Data/courses.csv";
+
+    // Constructor
+    public CoursesRepository(InstructorRepository instructors) {
+        this.instructors = instructors;
+        loadFromCSV();
+    }
+
+    // Add course
+    public boolean addCourse(Courses course) {
+
+        if (course == null ||
+            courses.containsKey(course.getCourseCode())) {
+            return false;
+        }
+
+        courses.put(course.getCourseCode(), course);
+
+        // Add course to instructor's courses
+        if (course.getInstructor() != null) {
+            course.getInstructor().addCourse(course);
+        }
+
         saveToCSV();
-        return true;}
-    public Courses getCourseById(String code)
-    {return courses.get(code);}
 
-    public boolean editCourse(String code,Courses updated)
-    {if(updated==null||!courses.containsKey(code)||!code.equals(updated.getCourseCode()))
-        return false;courses.put(code,updated);
+        return true;
+    }
+
+    // Get course by ID
+    public Courses getCourseById(String code) {
+        return courses.get(code);
+    }
+
+    // Edit course
+    public boolean editCourse(String code, Courses updatedCourse) {
+
+        if (updatedCourse == null ||
+            !courses.containsKey(code) ||
+            !code.equals(updatedCourse.getCourseCode())) {
+            return false;
+        }
+
+        Courses oldCourse = courses.put(code, updatedCourse);
+
+        // Update instructor course relationships
+        if (oldCourse.getInstructor() != null) {
+            oldCourse.getInstructor().removeCourse(oldCourse);
+        }
+
+        if (updatedCourse.getInstructor() != null) {
+            updatedCourse.getInstructor().addCourse(updatedCourse);
+        }
+
         saveToCSV();
-        return true;}
 
+        return true;
+    }
 
-    public boolean deleteCourse(String code)
-    {if(courses.remove(code)==null)return false;saveToCSV();return true;}
-   
-    public ArrayList<Courses> getAllCourses()
-    {return new ArrayList<>(courses.values());}
-    private void saveToCSV()
+    // Delete course
+    public boolean deleteCourse(String code) {
 
-    {try{Path p=Path.of(FILE);Files.createDirectories(p.getParent());
-    try(BufferedWriter w=Files.newBufferedWriter(p))
-    {w.write("courseCode,title,instructorId,creditHours");
-     w.newLine();
-     for(Courses c:courses.values())
-        {String iid=c.getInstructor()==null?"":c.getInstructor().getId();
-     w.write(String.join(",",CsvUtil.field(c.getCourseCode()),CsvUtil.field(c.getTitle()),CsvUtil.field(iid),String.valueOf(c.getCreditHours())));
-     w.newLine();}}}
-    catch(IOException e){System.out.println("Could not save courses: "+e.getMessage());}}
-    private void loadFromCSV(){Path p=Path.of(FILE);if(!Files.exists(p))return;
-    try(BufferedReader r=Files.newBufferedReader(p))
-    {String line;while((line=r.readLine())!=null){String[] d=CsvUtil.parse(line);
-      if(d.length==4&&!d[0].equalsIgnoreCase("courseCode"))
-        {Instructor i=d[2].isBlank()?null:instructors.getInstructorById(d[2]);
-            int credits=Integer.parseInt(d[3]);
-            Courses c=new Courses(d[0],d[1],i,credits);
-            courses.put(d[0],c);if(i!=null)i.addCourse(c);}}}
-    catch(IOException|NumberFormatException e){System.out.println("Could not load courses: "+e.getMessage());}}
- }
+        Courses course = courses.remove(code);
+
+        if (course == null) {
+            return false;
+        }
+
+        // Remove course from instructor
+        if (course.getInstructor() != null) {
+            course.getInstructor().removeCourse(course);
+        }
+
+        saveToCSV();
+
+        return true;
+    }
+
+    // Get all courses
+    public ArrayList<Courses> getAllCourses() {
+        return new ArrayList<>(courses.values());
+    }
+
+    // Save courses to CSV
+    private void saveToCSV() {
+
+        try {
+            Path path = Path.of(FILE);
+            Files.createDirectories(path.getParent());
+
+            try (BufferedWriter writer = Files.newBufferedWriter(path)) {
+
+                writer.write("courseCode,title,instructorId,creditHours");
+                writer.newLine();
+
+                for (Courses course : courses.values()) {
+
+                    String instructorId =
+                        course.getInstructor() == null
+                        ? ""
+                        : course.getInstructor().getId();
+
+                    writer.write(String.join(",",
+                        CsvUtil.field(course.getCourseCode()),
+                        CsvUtil.field(course.getTitle()),
+                        CsvUtil.field(instructorId),
+                        String.valueOf(course.getCreditHours())
+                    ));
+
+                    writer.newLine();
+                }
+            }
+
+        } catch (IOException e) {
+            System.out.println("Could not save courses: " + e.getMessage());
+        }
+    }
+
+    // Load courses from CSV
+    private void loadFromCSV() {
+
+        Path path = Path.of(FILE).toAbsolutePath().normalize();
+
+        System.out.println("Courses CSV path: " + path);
+
+        if (!Files.exists(path)) {
+            System.out.println("ERROR: courses.csv was not found!");
+            return;
+        }
+
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+
+            String line;
+            int count = 0;
+
+            while ((line = reader.readLine()) != null) {
+
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                String[] data = CsvUtil.parse(line);
+
+                // Skip CSV header
+                if (data.length > 0 &&
+                    data[0].trim().replace("\uFEFF", "").equalsIgnoreCase("courseCode")) {
+                    continue;
+                }
+
+                if (data.length == 4) {
+
+                    // Find instructor
+                    Instructor instructor = data[2].isBlank()
+                        ? null
+                        : instructors.getInstructorById(data[2]);
+
+                    // Read credit hours
+                    try {
+
+                        int credits = Integer.parseInt(data[3].trim());
+
+                        Courses course = new Courses(
+                            data[0],
+                            data[1],
+                            instructor,
+                            credits
+                        );
+
+                        courses.put(course.getCourseCode(), course);
+
+                        // Restore instructor-course relationship
+                        if (instructor != null) {
+                            instructor.addCourse(course);
+                        }
+
+                        count++;
+
+                    } catch (NumberFormatException e) {
+                        System.out.println(
+                            "Invalid credit hours for course: " + data[0]
+                        );
+                    }
+
+                } else {
+                    System.out.println("Invalid course row: " + line);
+                }
+            }
+
+            System.out.println("Courses successfully loaded: " + count);
+
+        } catch (IOException e) {
+            System.out.println("Could not load courses: " + e.getMessage());
+        }
+    }
+}

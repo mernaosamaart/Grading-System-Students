@@ -1,20 +1,965 @@
-package main;
-import Service.GradingSystem;
+
+package Main;
+
 import Model.*;
+import Service.GradingSystem;
 import enums.*;
-public class main {
- public static void main(String[] args){
-  GradingSystem system=new GradingSystem();
-  System.out.println("STUDENT GRADING SYSTEM");
-  System.out.println("Students loaded: "+system.getAllStudents().size());
-  System.out.println("Instructors loaded: "+system.getAllInstructors().size());
-  System.out.println("Courses loaded: "+system.getAllCourses().size());
-  System.out.println("Enrollments loaded: "+system.getAllEnrollments().size());
-  if(!system.getAllStudents().isEmpty()){
-   Student s=system.getAllStudents().get(0);
-   System.out.println("Sample student: "+s.getId()+" - "+s.getName());
-   System.out.printf("Current GPA: %.2f / 4.00%n",system.getGPA(s.getId()));
-  }
-  System.out.println("Academic data is loaded from the Data CSV files.");
- }
+import java.util.Scanner;
+
+public class Main {
+
+    static Scanner input = new Scanner(System.in);
+    static GradingSystem system = new GradingSystem();
+
+    public static void main(String[] args) {
+
+        System.out.println("======================================");
+        System.out.println("       STUDENT GRADING SYSTEM");
+        System.out.println("======================================");
+
+        boolean running = true;
+
+        while (running) {
+
+            System.out.println("\n============== MAIN MENU ==============");
+            System.out.println("1. Student Management");
+            System.out.println("2. Instructor Management");
+            System.out.println("3. Course Management");
+            System.out.println("4. Enrollment Management");
+            System.out.println("5. Grading Management");
+            System.out.println("6. Reports");
+            System.out.println("0. Exit");
+            System.out.println("=======================================");
+
+            int choice = readInt("Choose an option: ");
+
+            switch (choice) {
+
+                case 1:
+                    studentMenu();
+                    break;
+
+                case 2:
+                    instructorMenu();
+                    break;
+
+                case 3:
+                    courseMenu();
+                    break;
+
+                case 4:
+                    enrollmentMenu();
+                    break;
+
+                case 5:
+                    gradingMenu();
+                    break;
+
+                case 6:
+                    reportsMenu();
+                    break;
+
+                case 0:
+                    running = false;
+                    System.out.println("Thank you for using the system!");
+                    break;
+
+                default:
+                    System.out.println("Invalid option. Try again.");
+            }
+        }
+
+        input.close();
+    }
+
+    // =========================================
+    // STUDENT MANAGEMENT
+    // =========================================
+
+    public static void studentMenu() {
+
+        boolean back = false;
+
+        while (!back) {
+
+            System.out.println("\n========== STUDENT MANAGEMENT ==========");
+            System.out.println("1. Add Student");
+            System.out.println("2. View All Students");
+            System.out.println("3. Search Student");
+            System.out.println("4. Edit Student");
+            System.out.println("5. Delete Student");
+            System.out.println("0. Back");
+
+            int choice = readInt("Choose: ");
+
+            switch (choice) {
+
+                case 1:
+                    addStudent();
+                    break;
+
+                case 2:
+                    viewStudents();
+                    break;
+
+                case 3:
+                    searchStudent();
+                    break;
+
+                case 4:
+                    editStudent();
+                    break;
+
+                case 5:
+                    deleteStudent();
+                    break;
+
+                case 0:
+                    back = true;
+                    break;
+
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    public static void addStudent() {
+
+        System.out.println("\n--- Add Student ---");
+
+        String id = readText("Student ID: ");
+        String name = readText("Name: ");
+        String email = readText("Email: ");
+        String phone = readText("Phone: ");
+
+        Student student = new Student(id, name, email, phone);
+
+        if (system.addStudent(student)) {
+            System.out.println("Student added successfully.");
+        } else {
+            System.out.println("Could not add student. Check the ID.");
+        }
+    }
+
+    public static void viewStudents() {
+
+        System.out.println("\n--- All Students ---");
+
+        for (Student s : system.getAllStudents()) {
+
+            System.out.println(
+                s.getId() + " | " +
+                s.getName() + " | " +
+                s.getEmail() + " | " +
+                s.getPhone()
+            );
+        }
+    }
+
+    public static void searchStudent() {
+
+        String id = readText("Enter Student ID: ");
+
+        Student s = system.getStudentById(id);
+
+        if (s == null) {
+            System.out.println("Student not found.");
+            return;
+        }
+
+        System.out.println("ID: " + s.getId());
+        System.out.println("Name: " + s.getName());
+        System.out.println("Email: " + s.getEmail());
+        System.out.println("Phone: " + s.getPhone());
+    }
+
+    public static void editStudent() {
+
+        String id = readText("Enter Student ID to edit: ");
+
+        Student old = system.getStudentById(id);
+
+        if (old == null) {
+            System.out.println("Student not found.");
+            return;
+        }
+
+        String name = readText("New Name: ");
+        String email = readText("New Email: ");
+        String phone = readText("New Phone: ");
+
+        Student updated = new Student(id, name, email, phone);
+
+        if (system.editStudent(id, updated)) {
+            System.out.println("Student updated successfully.");
+        } else {
+            System.out.println("Could not update student.");
+        }
+    }
+
+    public static void deleteStudent() {
+
+        String id = readText("Enter Student ID to delete: ");
+
+        if (system.deleteStudent(id)) {
+            System.out.println("Student deleted successfully.");
+        } else {
+            System.out.println(
+                "Could not delete student. Student may not exist or may have enrollments."
+            );
+        }
+    }
+
+    // =========================================
+    // INSTRUCTOR MANAGEMENT
+    // =========================================
+
+    public static void instructorMenu() {
+
+        boolean back = false;
+
+        while (!back) {
+
+            System.out.println("\n========== INSTRUCTOR MANAGEMENT ==========");
+            System.out.println("1. Add Instructor");
+            System.out.println("2. View All Instructors");
+            System.out.println("3. Search Instructor");
+            System.out.println("4. Edit Instructor");
+            System.out.println("5. Delete Instructor");
+            System.out.println("0. Back");
+
+            int choice = readInt("Choose: ");
+
+            switch (choice) {
+
+                case 1:
+                    addInstructor();
+                    break;
+
+                case 2:
+                    viewInstructors();
+                    break;
+
+                case 3:
+                    searchInstructor();
+                    break;
+
+                case 4:
+                    editInstructor();
+                    break;
+
+                case 5:
+                    deleteInstructor();
+                    break;
+
+                case 0:
+                    back = true;
+                    break;
+
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    public static void addInstructor() {
+
+        String id = readText("Instructor ID: ");
+        String name = readText("Name: ");
+        String email = readText("Email: ");
+        String phone = readText("Phone: ");
+
+        AcademicTitle title = chooseAcademicTitle();
+
+        String department = readText("Department: ");
+
+        Instructor instructor = new Instructor(
+            id, name, email, phone, title, department
+        );
+
+        if (system.addInstructor(instructor)) {
+            System.out.println("Instructor added successfully.");
+        } else {
+            System.out.println("Could not add instructor.");
+        }
+    }
+
+    public static void viewInstructors() {
+
+        System.out.println("\n--- All Instructors ---");
+
+        for (Instructor i : system.getAllInstructors()) {
+
+            System.out.println(
+                i.getId() + " | " +
+                i.getName() + " | " +
+                i.getAcademicTitle() + " | " +
+                i.getDepartment()
+            );
+        }
+    }
+
+    public static void searchInstructor() {
+
+        String id = readText("Enter Instructor ID: ");
+
+        Instructor i = system.getInstructorById(id);
+
+        if (i == null) {
+            System.out.println("Instructor not found.");
+            return;
+        }
+
+        System.out.println("ID: " + i.getId());
+        System.out.println("Name: " + i.getName());
+        System.out.println("Email: " + i.getEmail());
+        System.out.println("Phone: " + i.getPhone());
+        System.out.println("Title: " + i.getAcademicTitle());
+        System.out.println("Department: " + i.getDepartment());
+
+        System.out.println("Courses:");
+
+        for (Courses c : system.getCoursesByInstructor(id)) {
+            System.out.println(c.getCourseCode() + " - " + c.getTitle());
+        }
+    }
+
+    public static void editInstructor() {
+
+        String id = readText("Instructor ID to edit: ");
+
+        Instructor old = system.getInstructorById(id);
+
+        if (old == null) {
+            System.out.println("Instructor not found.");
+            return;
+        }
+
+        String name = readText("New Name: ");
+        String email = readText("New Email: ");
+        String phone = readText("New Phone: ");
+        AcademicTitle title = chooseAcademicTitle();
+        String department = readText("New Department: ");
+
+        Instructor updated = new Instructor(
+            id, name, email, phone, title, department
+        );
+
+        if (system.editInstructor(id, updated)) {
+            System.out.println("Instructor updated successfully.");
+        } else {
+            System.out.println("Could not update instructor.");
+        }
+    }
+
+    public static void deleteInstructor() {
+
+        String id = readText("Instructor ID to delete: ");
+
+        if (system.deleteInstructor(id)) {
+            System.out.println("Instructor deleted successfully.");
+        } else {
+            System.out.println(
+                "Could not delete instructor. Check whether courses are assigned."
+            );
+        }
+    }
+
+    // =========================================
+    // COURSE MANAGEMENT
+    // =========================================
+
+    public static void courseMenu() {
+
+        boolean back = false;
+
+        while (!back) {
+
+            System.out.println("\n========== COURSE MANAGEMENT ==========");
+            System.out.println("1. Add Course");
+            System.out.println("2. View All Courses");
+            System.out.println("3. Search Course");
+            System.out.println("4. Edit Course");
+            System.out.println("5. Delete Course");
+            System.out.println("6. Assign Instructor");
+            System.out.println("0. Back");
+
+            int choice = readInt("Choose: ");
+
+            switch (choice) {
+
+                case 1:
+                    addCourse();
+                    break;
+
+                case 2:
+                    viewCourses();
+                    break;
+
+                case 3:
+                    searchCourse();
+                    break;
+
+                case 4:
+                    editCourse();
+                    break;
+
+                case 5:
+                    deleteCourse();
+                    break;
+
+                case 6:
+                    assignInstructor();
+                    break;
+
+                case 0:
+                    back = true;
+                    break;
+
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    public static void addCourse() {
+
+        String code = readText("Course Code: ");
+        String title = readText("Course Title: ");
+        int credits = readInt("Credit Hours: ");
+        String instructorId = readText("Instructor ID: ");
+
+        Instructor instructor =
+            system.getInstructorById(instructorId);
+
+        if (instructor == null) {
+            System.out.println("Instructor not found.");
+            return;
+        }
+
+        Courses course = new Courses(code, title, instructor, credits);
+
+        if (system.addCourse(course)) {
+            System.out.println("Course added successfully.");
+        } else {
+            System.out.println("Could not add course.");
+        }
+    }
+
+    public static void viewCourses() {
+
+        System.out.println("\n--- All Courses ---");
+
+        for (Courses c : system.getAllCourses()) {
+
+            String instructorName = "Not assigned";
+
+            if (c.getInstructor() != null) {
+                instructorName = c.getInstructor().getName();
+            }
+
+            System.out.println(
+                c.getCourseCode() + " | " +
+                c.getTitle() + " | " +
+                c.getCreditHours() + " credits | " +
+                instructorName
+            );
+        }
+    }
+
+    public static void searchCourse() {
+
+        String code = readText("Course Code: ");
+
+        Courses c = system.getCourseById(code);
+
+        if (c == null) {
+            System.out.println("Course not found.");
+            return;
+        }
+
+        System.out.println("Code: " + c.getCourseCode());
+        System.out.println("Title: " + c.getTitle());
+        System.out.println("Credits: " + c.getCreditHours());
+
+        if (c.getInstructor() != null) {
+            System.out.println("Instructor: " + c.getInstructor().getName());
+        } else {
+            System.out.println("Instructor: Not assigned");
+        }
+    }
+
+    public static void editCourse() {
+
+        String code = readText("Course Code to edit: ");
+
+        Courses old = system.getCourseById(code);
+
+        if (old == null) {
+            System.out.println("Course not found.");
+            return;
+        }
+
+        String title = readText("New Title: ");
+        int credits = readInt("New Credit Hours: ");
+        String instructorId = readText("Instructor ID: ");
+
+        Instructor instructor =
+            system.getInstructorById(instructorId);
+
+        if (instructor == null) {
+            System.out.println("Instructor not found.");
+            return;
+        }
+
+        Courses updated = new Courses(
+            code, title, instructor, credits
+        );
+
+        if (system.editCourse(code, updated)) {
+            System.out.println("Course updated successfully.");
+        } else {
+            System.out.println("Could not update course.");
+        }
+    }
+
+    public static void deleteCourse() {
+
+        String code = readText("Course Code to delete: ");
+
+        if (system.deleteCourse(code)) {
+            System.out.println("Course deleted successfully.");
+        } else {
+            System.out.println(
+                "Could not delete course. It may have active enrollments."
+            );
+        }
+    }
+
+    public static void assignInstructor() {
+
+        String code = readText("Course Code: ");
+        String instructorId = readText("Instructor ID: ");
+
+        if (system.assignInstructor(code, instructorId)) {
+            System.out.println("Instructor assigned successfully.");
+        } else {
+            System.out.println("Could not assign instructor.");
+        }
+    }
+
+    // =========================================
+    // ENROLLMENT MANAGEMENT
+    // =========================================
+
+    public static void enrollmentMenu() {
+
+        boolean back = false;
+
+        while (!back) {
+
+            System.out.println("\n========== ENROLLMENT MANAGEMENT ==========");
+            System.out.println("1. Enroll Student");
+            System.out.println("2. View All Enrollments");
+            System.out.println("3. Search Enrollment");
+            System.out.println("4. View Student Enrollments");
+            System.out.println("5. View Course Enrollments");
+            System.out.println("6. Withdraw Student");
+            System.out.println("0. Back");
+
+            int choice = readInt("Choose: ");
+
+            switch (choice) {
+
+                case 1:
+                    enrollStudent();
+                    break;
+
+                case 2:
+                    viewEnrollments();
+                    break;
+
+                case 3:
+                    searchEnrollment();
+                    break;
+
+                case 4:
+                    viewStudentEnrollments();
+                    break;
+
+                case 5:
+                    viewCourseEnrollments();
+                    break;
+
+                case 6:
+                    withdrawStudent();
+                    break;
+
+                case 0:
+                    back = true;
+                    break;
+
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    public static void enrollStudent() {
+
+        String studentId = readText("Student ID: ");
+        String courseCode = readText("Course Code: ");
+        String enrollmentId = readText("Enrollment ID: ");
+
+        if (system.enrollStudent(studentId, courseCode, enrollmentId)) {
+            System.out.println("Student enrolled successfully.");
+        } else {
+            System.out.println(
+                "Enrollment failed. Check IDs, instructor assignment, " +
+                "and duplicate active enrollment."
+            );
+        }
+    }
+
+    public static void viewEnrollments() {
+
+        System.out.println("\n--- All Enrollments ---");
+
+        for (Enrollment e : system.getAllEnrollments()) {
+            printEnrollment(e);
+        }
+    }
+
+    public static void searchEnrollment() {
+
+        String id = readText("Enrollment ID: ");
+
+        Enrollment e = system.getEnrollmentById(id);
+
+        if (e == null) {
+            System.out.println("Enrollment not found.");
+            return;
+        }
+
+        printEnrollment(e);
+    }
+
+    public static void viewStudentEnrollments() {
+
+        String id = readText("Student ID: ");
+
+        for (Enrollment e : system.getEnrollmentsByStudent(id)) {
+            printEnrollment(e);
+        }
+    }
+
+    public static void viewCourseEnrollments() {
+
+        String code = readText("Course Code: ");
+
+        for (Enrollment e : system.getEnrollmentsByCourse(code)) {
+            printEnrollment(e);
+        }
+    }
+
+    public static void withdrawStudent() {
+
+        String studentId = readText("Student ID: ");
+        String courseCode = readText("Course Code: ");
+
+        if (system.withdrawStudent(studentId, courseCode)) {
+            System.out.println("Student withdrawn successfully.");
+        } else {
+            System.out.println("Could not withdraw student.");
+        }
+    }
+
+    public static void printEnrollment(Enrollment e) {
+
+        System.out.println(
+            "Enrollment: " + e.getEnrollmentId() +
+            " | Student: " + e.getStudent().getName() +
+            " (" + e.getStudent().getId() + ")" +
+            " | Course: " + e.getCourse().getTitle() +
+            " (" + e.getCourse().getCourseCode() + ")" +
+            " | Status: " + e.getStatus()
+        );
+    }
+
+    // =========================================
+    // GRADING MANAGEMENT
+    // =========================================
+
+    public static void gradingMenu() {
+
+        boolean back = false;
+
+        while (!back) {
+
+            System.out.println("\n========== GRADING MANAGEMENT ==========");
+            System.out.println("1. Record Mark");
+            System.out.println("2. View Course Grade");
+            System.out.println("3. View Student GPA");
+            System.out.println("0. Back");
+
+            int choice = readInt("Choose: ");
+
+            switch (choice) {
+
+                case 1:
+                    recordMark();
+                    break;
+
+                case 2:
+                    viewCourseGrade();
+                    break;
+
+                case 3:
+                    viewGPA();
+                    break;
+
+                case 0:
+                    back = true;
+                    break;
+
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    public static void recordMark() {
+
+        String enrollmentId = readText("Enrollment ID: ");
+
+        Enrollment enrollment =
+            system.getEnrollmentById(enrollmentId);
+
+        if (enrollment == null) {
+            System.out.println("Enrollment not found.");
+            return;
+        }
+
+        System.out.println("1. Exam");
+        System.out.println("2. Assignment");
+        System.out.println("3. Project");
+
+        int choice = readInt("Choose assessment: ");
+
+        AssessmentType type;
+
+        switch (choice) {
+            case 1:
+                type = AssessmentType.EXAM;
+                break;
+
+            case 2:
+                type = AssessmentType.ASSIGNMENT;
+                break;
+
+            case 3:
+                type = AssessmentType.PROJECT;
+                break;
+
+            default:
+                System.out.println("Invalid assessment.");
+                return;
+        }
+
+        double mark = readDouble("Enter mark (0-100): ");
+
+        if (mark < 0 || mark > 100) {
+            System.out.println("Mark must be between 0 and 100.");
+            return;
+        }
+
+        if (system.recordMark(enrollmentId, type, mark)) {
+            System.out.println("Mark recorded successfully.");
+        } else {
+            System.out.println(
+                "Could not record mark. It may already exist or the enrollment is invalid."
+            );
+        }
+    }
+
+    public static void viewCourseGrade() {
+
+        String studentId = readText("Student ID: ");
+        String courseCode = readText("Course Code: ");
+
+        double grade = system.getCourseGrade(studentId, courseCode);
+
+        if (grade == -1) {
+            System.out.println("No complete active grade found.");
+            return;
+        }
+
+        System.out.printf("Final Grade: %.2f%%%n", grade);
+        System.out.printf(
+            "Grade Points: %.2f / 4.00%n",
+            system.gradePoints(grade)
+        );
+    }
+
+    public static void viewGPA() {
+
+        String studentId = readText("Student ID: ");
+
+        if (system.getStudentById(studentId) == null) {
+            System.out.println("Student not found.");
+            return;
+        }
+
+        System.out.printf(
+            "Student GPA: %.2f / 4.00%n",
+            system.getGPA(studentId)
+        );
+    }
+
+    // =========================================
+    // REPORTS
+    // =========================================
+
+    public static void reportsMenu() {
+
+        boolean back = false;
+
+        while (!back) {
+
+            System.out.println("\n=============== REPORTS ===============");
+            System.out.println("1. Student GPA");
+            System.out.println("2. Top Students in a Course");
+            System.out.println("3. Students at Risk");
+            System.out.println("4. Student Transcript");
+            System.out.println("0. Back");
+
+            int choice = readInt("Choose: ");
+
+            switch (choice) {
+
+                case 1:
+                    viewGPA();
+                    break;
+
+                case 2:
+                    topStudents();
+                    break;
+
+                case 3:
+                    studentsAtRisk();
+                    break;
+
+                case 4:
+                    studentTranscript();
+                    break;
+
+                case 0:
+                    back = true;
+                    break;
+
+                default:
+                    System.out.println("Invalid option.");
+            }
+        }
+    }
+
+    public static void topStudents() {
+
+        String code = readText("Course Code: ");
+        int number = readInt("Number of students: ");
+
+        for (Student s : system.getTopStudents(code, number)) {
+
+            System.out.println(
+                s.getId() + " - " + s.getName()
+            );
+        }
+    }
+
+    public static void studentsAtRisk() {
+
+        System.out.println("\n--- Students At Risk ---");
+
+        for (Student s : system.getStudentsAtRisk()) {
+
+            System.out.println(
+                s.getId() + " - " + s.getName()
+            );
+        }
+    }
+
+    public static void studentTranscript() {
+
+        String id = readText("Student ID: ");
+
+        Transcript transcript = system.getStudentTranscript(id);
+
+        if (transcript == null) {
+            System.out.println("Student not found.");
+            return;
+        }
+
+        System.out.println(transcript);
+    }
+
+    // =========================================
+    // INPUT HELPERS
+    // =========================================
+
+    public static String readText(String message) {
+
+        System.out.print(message);
+        return input.nextLine().trim();
+    }
+
+    public static int readInt(String message) {
+
+        while (true) {
+
+            try {
+                System.out.print(message);
+                return Integer.parseInt(input.nextLine().trim());
+
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid whole number.");
+            }
+        }
+    }
+
+    public static double readDouble(String message) {
+
+        while (true) {
+
+            try {
+                System.out.print(message);
+                return Double.parseDouble(input.nextLine().trim());
+
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+
+    public static AcademicTitle chooseAcademicTitle() {
+
+        AcademicTitle[] titles = AcademicTitle.values();
+
+        System.out.println("\nAvailable Academic Titles:");
+
+        for (int i = 0; i < titles.length; i++) {
+            System.out.println((i + 1) + ". " + titles[i]);
+        }
+
+        while (true) {
+
+            int choice = readInt("Choose title: ");
+
+            if (choice >= 1 && choice <= titles.length) {
+                return titles[choice - 1];
+            }
+
+            System.out.println("Invalid title option.");
+        }
+    }
 }

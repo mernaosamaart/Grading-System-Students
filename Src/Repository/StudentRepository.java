@@ -1,44 +1,159 @@
+
 package Repository;
+
 import Model.Student;
-import java.io.*; import java.nio.file.*; import java.util.*;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.stream.Collectors;
+import Repository.*;
+
+
 public class StudentRepository {
- private final Map<String,Student> students=new LinkedHashMap<>(); private static final String FILE="Data/students.csv";
- public StudentRepository()
-    {loadFromCSV();}
- public boolean addStudent(Student s)
- {if(s==null||students.containsKey(s.getId()))return false;
-students.put(s.getId(),s);saveToCSV();return true;}
- public Student getStudentById(String id)
-    {return students.get(id);}
- public boolean editStudent(String id,Student s)
-    {if(s==null||!students.containsKey(id)||!id.equals(s.getId()))
-        return false;students.put(id,s);
+
+    private final Map<String, Student> students = new LinkedHashMap<>();
+
+    private static final String FILE = "Data/students.csv";
+
+    // Constructor
+    public StudentRepository() {
+        loadFromCSV();
+    }
+
+    // Add student
+    public boolean addStudent(Student student) {
+
+        if (student == null || students.containsKey(student.getId())) {
+            return false;
+        }
+
+        students.put(student.getId(), student);
         saveToCSV();
-        return true;}
- public boolean deleteStudent(String id)
-    {if(students.remove(id)==null)
-        return false;
+
+        return true;
+    }
+
+    // Get student by ID
+    public Student getStudentById(String id) {
+        return students.get(id);
+    }
+
+    // Edit student
+    public boolean editStudent(String id, Student updatedStudent) {
+
+        if (updatedStudent == null ||
+            !students.containsKey(id) ||
+            !id.equals(updatedStudent.getId())) {
+
+            return false;
+        }
+
+        students.put(id, updatedStudent);
         saveToCSV();
-        return true;}
- public List<Student> getAllStudents()
-    {return new ArrayList<>(students.values());}
- private void saveToCSV()
-{try{Path p=Path.of(FILE);Files.createDirectories(p.getParent());
- try(BufferedWriter w=Files.newBufferedWriter(p))
-    {w.write("id,name,email,phone");w.newLine();for(Student s:students.values())
-    {w.write(CsvUtil.field(s.getId())+","+
-    CsvUtil.field(s.getName())+","+
-    CsvUtil.field(s.getEmail())+","+
-    CsvUtil.field(s.getPhone()));w.newLine();}}}
- catch(IOException e){System.out.println("Could not save students: "+e.getMessage());}}
- private void loadFromCSV()
- {Path p=Path.of(FILE);
-    if(!Files.exists(p))
-        return;
-    try(BufferedReader r=Files.newBufferedReader(p))
-        {String line;while((line=r.readLine())!=null)
-        {String[] d=CsvUtil.parse(line);
-            if(d.length==4&&!d[0].equalsIgnoreCase("id"))
-                students.put(d[0],new Student(d[0],d[1],d[2],d[3]));}}
-    catch(IOException e){System.out.println("Could not load students: "+e.getMessage());}}
+
+        return true;
+    }
+
+    // Delete student
+    public boolean deleteStudent(String id) {
+
+        if (students.remove(id) == null) {
+            return false;
+        }
+
+        saveToCSV();
+
+        return true;
+    }
+
+    // Get all students
+    public List<Student> getAllStudents() {
+        return new ArrayList<>(students.values());
+    }
+
+    // Save students to CSV
+    private void saveToCSV() {
+
+        try {
+            Path path = Path.of(FILE);
+            Files.createDirectories(path.getParent());
+
+            try (BufferedWriter writer = Files.newBufferedWriter(path)) {
+
+                writer.write("id,name,email,phone");
+                writer.newLine();
+
+                for (Student student : students.values()) {
+
+                    writer.write(
+                        CsvUtil.field(student.getId()) + "," +
+                        CsvUtil.field(student.getName()) + "," +
+                        CsvUtil.field(student.getEmail()) + "," +
+                        CsvUtil.field(student.getPhone())
+                    );
+
+                    writer.newLine();
+                }
+            }
+
+        } catch (IOException e) {
+            System.out.println("Could not save students: " + e.getMessage());
+        }
+    }
+
+    // Load students from CSV
+    private void loadFromCSV() {
+
+        Path path = Path.of(FILE).toAbsolutePath().normalize();
+
+        System.out.println("Students CSV path: " + path);
+
+        if (!Files.exists(path)) {
+            System.out.println("ERROR: students.csv was not found!");
+            return;
+        }
+
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+
+            String line;
+            int count = 0;
+
+            while ((line = reader.readLine()) != null) {
+
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                String[] data = CsvUtil.parse(line);
+
+                // Skip CSV header
+                if (data.length > 0 &&
+                    data[0].trim().replace("\uFEFF", "").equalsIgnoreCase("id")) {
+                    continue;
+                }
+
+                // Read student data
+                if (data.length == 4) {
+
+                    Student student = new Student(
+                        data[0],
+                        data[1],
+                        data[2],
+                        data[3]
+                    );
+
+                    students.put(student.getId(), student);
+                    count++;
+
+                } else {
+                    System.out.println("Invalid CSV row: " + line);
+                }
+            }
+
+            System.out.println("Students successfully loaded: " + count);
+
+        } catch (IOException e) {
+            System.out.println("Could not load students: " + e.getMessage());
+        }
+    }
 }

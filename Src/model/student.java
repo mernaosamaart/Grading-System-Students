@@ -9,6 +9,10 @@ public class Student extends Person {
     @Override 
     public String getRole()
     { return "Student"; }
+    
+    public void addEnrollment(Enrollment enrollment) {
+        registeredCourses.add(enrollment);
+    }
     public List<Enrollment> getRegisteredCourses()
     { return Collections.unmodifiableList(registeredCourses); }
     public void registerCourse(Enrollment enrollment)

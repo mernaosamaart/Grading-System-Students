@@ -33,7 +33,8 @@ public class Courses {
     public void setCreditHours(int hours)
     { if(hours>0) creditHours=hours; }
     public void addAssessment(Assessment assessment)
-    { if(assessment!=null) assessments.add(assessment); }
+    { if(assessment!=null) 
+        assessments.add(assessment); }
     public List<Assessment> getAssessments()
-    { return Collections.unmodifiableList(assessments); }
+    { return Collections.unmodifiableList(assessments); } //search for it 
 }

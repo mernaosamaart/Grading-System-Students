@@ -1,80 +1,438 @@
-
-package Main;
+package main;
 
 import Model.*;
 import Service.GradingSystem;
+import Service.AuthenticationService;
+import Service.AuthorizationService;
 import enums.*;
+import Exceptions.*;
 import java.util.Scanner;
+import java.util.List;
 
 public class Main {
 
     static Scanner input = new Scanner(System.in);
     static GradingSystem system = new GradingSystem();
 
+    static AuthenticationService authentication =
+            new AuthenticationService(system);
+
+    static AuthorizationService authorization =
+            new AuthorizationService(system);
+
+    static Person loggedInUser;
+
     public static void main(String[] args) {
 
         System.out.println("======================================");
-        System.out.println("       STUDENT GRADING SYSTEM");
+        System.out.println("     STUDENT GRADING SYSTEM");
         System.out.println("======================================");
 
         boolean running = true;
 
         while (running) {
+            try {
+                loggedInUser = login();
 
-            System.out.println("\n============== MAIN MENU ==============");
+                if (loggedInUser == null) {
+                    System.out.println("Login cancelled. Goodbye!");
+                    break;
+                }
+
+                System.out.println("\nWelcome, " + loggedInUser.getName()+ " (" + loggedInUser.getRole() + ")");
+
+                if (loggedInUser instanceof Student) {
+                    studentDashboard((Student) loggedInUser);
+                } else if (loggedInUser instanceof Instructor) {
+                    instructorDashboard((Instructor) loggedInUser);
+                } else if (loggedInUser instanceof Administration) {
+                    administratorDashboard();
+                }
+
+                System.out.println("\nYou have been logged out.");
+
+                String answer = readText("Would you like to log in as another user? (Y/N): ");
+                running = answer.equalsIgnoreCase("Y");
+
+            } catch (AuthenticationException | UnauthorizedAccessException e) {
+                System.out.println("Access error: " + e.getMessage());
+            } catch (RuntimeException e) {
+                System.out.println("The operation could not be completed: " + e.getMessage());
+                System.out.println("The program is still running. Please try again.");
+            }
+        }
+
+        System.out.println("Thank you for using the Student Grading System!");
+        // Do not close the Scanner here if this class is reused in another menu.
+    }
+
+    private static Person login() {
+
+        System.out.println("\n============== LOGIN ==============");
+        System.out.println("1. Student");
+        System.out.println("2. Instructor");
+        System.out.println("3. Administrator");
+        System.out.println("0. Exit");
+
+        int choice = readInt("Choose your role: ");
+
+        if (choice == 0) {
+            return null;
+        }
+
+        UserRole role;
+
+        switch (choice) {
+            case 1:
+                role = UserRole.STUDENT;
+                break;
+            case 2:
+                role = UserRole.INSTRUCTOR;
+                break;
+            case 3:
+                role = UserRole.ADMINSTRATION;
+                break;
+            default:
+                System.out.println("Invalid role selection.");
+                return null;
+        }
+
+        String name = readText("Enter your name: ");
+        String id = readText("Enter your ID: ");
+
+        Person user = authentication.authenticate(role, name, id);
+
+        if (user == null) {
+            throw new AuthenticationException(
+                    "The selected role, name, and ID do not match a saved record.");
+        }
+
+        return user;
+    }
+
+    // studnet access
+
+
+    private static void studentDashboard(Student student) {
+
+        boolean back = false;
+
+        while (!back) {
+            System.out.println("\n========== STUDENT DASHBOARD ==========");
+            System.out.println("1. View My Profile");
+            System.out.println("2. View My Registered Courses");
+            System.out.println("3. View My Course Grades");
+            System.out.println("4. View My GPA");
+            System.out.println("5. View My Transcript");
+            System.out.println("6. Register for a Course");
+            System.out.println("7. Withdraw from a Course");
+            System.out.println("0. Log Out");
+
+            int choice = readInt("Choose an option: ");
+
+            try {
+                switch (choice) {
+                    case 1:
+                        System.out.println("ID: " + student.getId());
+                        System.out.println("Name: " + student.getName());
+                        System.out.println("Email: " + student.getEmail());
+                        System.out.println("Phone: " + student.getPhone());
+                        break;
+
+                    case 2:
+                        requirePermission(authorization.canViewOwnGrades(student));
+                        List<Enrollment> enrollments =
+                                system.getEnrollmentsByStudent(student.getId());
+
+                        if (enrollments.isEmpty()) {
+                            System.out.println("You are not registered in any courses.");
+                        } else {
+                            for (Enrollment e : enrollments) {
+                                printEnrollment(e);
+                            }
+                        }
+                        break;
+
+                    case 3:
+                        requirePermission(authorization.canViewOwnGrades(student));
+                        for (Enrollment e : system.getEnrollmentsByStudent(student.getId())) {
+                            double grade = system.getCourseGrade(
+                                    student.getId(), e.getCourse().getCourseCode());
+
+                            System.out.println(e.getCourse().getCourseCode() + " - "
+                                    + e.getCourse().getTitle() + ": "
+                                    + (grade < 0 ? "Grade not complete"
+                                    : String.format("%.2f%%", grade)));
+                        }
+                        break;
+
+                    case 4:
+                        System.out.printf("Your GPA: %.2f / 4.00%n",
+                                system.getGPA(student.getId()));
+                        break;
+
+                    case 5:
+                        Transcript transcript =
+                                system.getStudentTranscript(student.getId());
+
+                        if (transcript == null) {
+                            throw new StudentNotFoundException("Student record was not found.");
+                        }
+
+                        System.out.println(transcript);
+                        break;
+
+                    case 6:
+                        requirePermission(authorization.canRegisterForCourse(student));
+                        String courseToRegister = readText("Course code: ");
+                        if (system.getCourseById(courseToRegister) == null) {
+                            throw new CourseNotFoundException(
+                                    "Course " + courseToRegister + " was not found.");
+                        }
+                        String enrollmentId = readText("New enrollment ID: ");
+                        if (system.enrollStudent(student.getId(),
+                                courseToRegister, enrollmentId)) {
+                            System.out.println("You have been registered successfully.");
+                        } else {
+                            System.out.println(
+                                    "Registration failed. Check the course and enrollment ID.");
+                        }
+                        break;
+
+                    case 7:
+                        requirePermission(authorization.canWithdrawFromCourse(student));
+                        String courseToWithdraw = readText("Course code: ");
+                        if (system.getCourseById(courseToWithdraw) == null) {
+                            throw new CourseNotFoundException(
+                                    "Course " + courseToWithdraw + " was not found.");
+                        }
+                        if (system.withdrawStudent(student.getId(), courseToWithdraw)) {
+                            System.out.println("You have withdrawn from the course.");
+                        } else {
+                            System.out.println(
+                                    "Withdrawal failed. You may not have an active enrollment.");
+                        }
+                        break;
+
+                    case 0:
+                        back = true;
+                        break;
+
+                    default:
+                        System.out.println("Invalid option.");
+                }
+            } catch (StudentNotFoundException | UnauthorizedAccessException e) {
+                System.out.println("Unable to complete request: " + e.getMessage());
+            } catch (RuntimeException e) {
+                System.out.println("Operation failed safely: " + e.getMessage());
+            }
+        }
+    }
+
+    // INSTRUCTOR DASHBOARD
+
+    private static void instructorDashboard(Instructor instructor) {
+
+        boolean back = false;
+
+        while (!back) {
+            System.out.println("\n========= INSTRUCTOR DASHBOARD =========");
+            System.out.println("1. View My Profile");
+            System.out.println("2. View My Assigned Courses");
+            System.out.println("3. View Students in My Course");
+            System.out.println("4. Record a Mark");
+            System.out.println("5. View Course Statistics");
+            System.out.println("0. Log Out");
+
+            int choice = readInt("Choose an option: ");
+
+            try {
+                switch (choice) {
+                    case 1:
+                        System.out.println("ID: " + instructor.getId());
+                        System.out.println("Name: " + instructor.getName());
+                        System.out.println("Department: " + instructor.getDepartment());
+                        System.out.println("Academic title: " + instructor.getAcademicTitle());
+                        break;
+
+                    case 2:
+                        List<Courses> courses =
+                                system.getCoursesByInstructor(instructor.getId());
+
+                        if (courses.isEmpty()) {
+                            System.out.println("No courses are assigned to you.");
+                        } else {
+                            for (Courses c : courses) {
+                                System.out.println(c.getCourseCode() + " - " + c.getTitle());
+                            }
+                        }
+                        break;
+
+                    case 3: {
+                        String courseCode = readText("Course code: ");
+                        requireCoursePermission(instructor, courseCode);
+
+                        List<Student> students = system.getStudentsInInstructorCourse(
+                                instructor.getId(), courseCode);
+
+                        if (students.isEmpty()) {
+                            System.out.println("No students are registered in this course.");
+                        } else {
+                            for (Student s : students) {
+                                System.out.println(s.getId() + " - " + s.getName());
+                            }
+                        }
+                        break;
+                    }
+
+                    case 4:
+                        recordInstructorMark(instructor);
+                        break;
+
+                    case 5: {
+                        String courseCode = readText("Course code: ");
+                        requireCoursePermission(instructor, courseCode);
+                        CourseStatistics statistics = system.getCourseStatistics(courseCode);
+                        System.out.println(statistics);
+                        break;
+                    }
+
+                    case 0:
+                        back = true;
+                        break;
+
+                    default:
+                        System.out.println("Invalid option.");
+                }
+            } catch (UnauthorizedAccessException | CourseNotFoundException e) {
+                System.out.println("Access denied: " + e.getMessage());
+            } catch (InvalidMarkException e) {
+                System.out.println("Invalid mark: " + e.getMessage());
+            } catch (RuntimeException e) {
+                System.out.println("Operation failed safely: " + e.getMessage());
+            }
+        }
+    }
+
+    private static void recordInstructorMark(Instructor instructor) {
+
+        String enrollmentId = readText("Enrollment ID: ");
+        Enrollment enrollment = system.getEnrollmentById(enrollmentId);
+
+        if (enrollment == null) {
+            throw new CourseNotFoundException("Enrollment was not found.");
+        }
+
+        String courseCode = enrollment.getCourse().getCourseCode();
+        requireCoursePermission(instructor, courseCode);
+
+        AssessmentType type = chooseAssessmentType();
+        double mark = readDouble("Enter mark (0-100): ");
+
+        if (!Double.isFinite(mark) || mark < 0 || mark > 100) {
+            throw new InvalidMarkException("Mark must be a finite number between 0 and 100.");
+        }
+
+        if (system.recordMark(enrollmentId, type, mark)) {
+            System.out.println("Mark recorded successfully.");
+        } else {
+            throw new InvalidMarkException(
+                    "The mark could not be recorded. It may already exist.");
+        }
+    }
+
+    private static AssessmentType chooseAssessmentType() {
+        System.out.println("1. Exam");
+        System.out.println("2. Assignment");
+        System.out.println("3. Project");
+
+        int choice = readInt("Choose assessment: ");
+
+        switch (choice) {
+            case 1:
+                return AssessmentType.EXAM;
+            case 2:
+                return AssessmentType.ASSIGNMENT;
+            case 3:
+                return AssessmentType.PROJECT;
+            default:
+                throw new InvalidMarkException("Invalid assessment selection.");
+        }
+    }
+
+    // Admin
+
+
+    private static void administratorDashboard() {
+        requirePermission(authorization.canManageStudents(loggedInUser));
+
+        boolean back = false;
+
+        while (!back) {
+            System.out.println("\n======== ADMINISTRATOR DASHBOARD ========");
             System.out.println("1. Student Management");
             System.out.println("2. Instructor Management");
             System.out.println("3. Course Management");
             System.out.println("4. Enrollment Management");
             System.out.println("5. Grading Management");
             System.out.println("6. Reports");
-            System.out.println("0. Exit");
-            System.out.println("=======================================");
+            System.out.println("0. Log Out");
 
             int choice = readInt("Choose an option: ");
 
-            switch (choice) {
-
-                case 1:
-                    studentMenu();
-                    break;
-
-                case 2:
-                    instructorMenu();
-                    break;
-
-                case 3:
-                    courseMenu();
-                    break;
-
-                case 4:
-                    enrollmentMenu();
-                    break;
-
-                case 5:
-                    gradingMenu();
-                    break;
-
-                case 6:
-                    reportsMenu();
-                    break;
-
-                case 0:
-                    running = false;
-                    System.out.println("Thank you for using the system!");
-                    break;
-
-                default:
-                    System.out.println("Invalid option. Try again.");
+            try {
+                switch (choice) {
+                    case 1:
+                        requirePermission(authorization.canManageStudents(loggedInUser));
+                        studentMenu();
+                        break;
+                    case 2:
+                        requirePermission(authorization.canManageInstructors(loggedInUser));
+                        instructorMenu();
+                        break;
+                    case 3:
+                        requirePermission(authorization.canManageCourses(loggedInUser));
+                        courseMenu();
+                        break;
+                    case 4:
+                        requirePermission(authorization.canManageEnrollments(loggedInUser));
+                        enrollmentMenu();
+                        break;
+                    case 5:
+                        gradingMenu();
+                        break;
+                    case 6:
+                        reportsMenu();
+                        break;
+                    case 0:
+                        back = true;
+                        break;
+                    default:
+                        System.out.println("Invalid option.");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("Operation failed safely: " + e.getMessage());
             }
         }
-
-        input.close();
     }
 
-    // =========================================
-    // STUDENT MANAGEMENT
-    // =========================================
+    private static void requirePermission(boolean allowed) {
+        if (!allowed) {
+            throw new UnauthorizedAccessException(
+                    "Your role does not have permission to perform this action.");
+        }
+    }
+
+    private static void requireCoursePermission(Person user, String courseCode) {
+        if (system.getCourseById(courseCode) == null) {
+            throw new CourseNotFoundException("Course " + courseCode + " was not found.");
+        }
+
+        requirePermission(authorization.canRecordMarks(user, courseCode));
+    }
+
+    // Student access
+
 
     public static void studentMenu() {
 
@@ -211,9 +569,8 @@ public class Main {
         }
     }
 
-    // =========================================
-    // INSTRUCTOR MANAGEMENT
-    // =========================================
+    //  instructor access
+
 
     public static void instructorMenu() {
 
@@ -366,9 +723,7 @@ public class Main {
         }
     }
 
-    // =========================================
-    // COURSE MANAGEMENT
-    // =========================================
+    // courses
 
     public static void courseMenu() {
 
@@ -549,9 +904,9 @@ public class Main {
         }
     }
 
-    // =========================================
-    // ENROLLMENT MANAGEMENT
-    // =========================================
+
+    // enrollment
+
 
     public static void enrollmentMenu() {
 
@@ -687,9 +1042,9 @@ public class Main {
         );
     }
 
-    // =========================================
-    // GRADING MANAGEMENT
-    // =========================================
+
+    //  grading service
+  
 
     public static void gradingMenu() {
 
@@ -741,37 +1096,12 @@ public class Main {
             return;
         }
 
-        System.out.println("1. Exam");
-        System.out.println("2. Assignment");
-        System.out.println("3. Project");
-
-        int choice = readInt("Choose assessment: ");
-
-        AssessmentType type;
-
-        switch (choice) {
-            case 1:
-                type = AssessmentType.EXAM;
-                break;
-
-            case 2:
-                type = AssessmentType.ASSIGNMENT;
-                break;
-
-            case 3:
-                type = AssessmentType.PROJECT;
-                break;
-
-            default:
-                System.out.println("Invalid assessment.");
-                return;
-        }
+        AssessmentType type = chooseAssessmentType();
 
         double mark = readDouble("Enter mark (0-100): ");
 
-        if (mark < 0 || mark > 100) {
-            System.out.println("Mark must be between 0 and 100.");
-            return;
+        if (!Double.isFinite(mark) || mark < 0 || mark > 100) {
+            throw new InvalidMarkException("Mark must be a finite number between 0 and 100.");
         }
 
         if (system.recordMark(enrollmentId, type, mark)) {
@@ -817,9 +1147,9 @@ public class Main {
         );
     }
 
-    // =========================================
-    // REPORTS
-    // =========================================
+
+    // reports
+
 
     public static void reportsMenu() {
 
@@ -884,11 +1214,11 @@ public class Main {
         for (Student s : system.getStudentsAtRisk()) {
 
             System.out.println(
-                s.getId() + " - " + s.getName()
+                s.getId() + " - " + s.getName() 
             );
         }
     }
-
+    // logicail error
     public static void studentTranscript() {
 
         String id = readText("Student ID: ");
@@ -903,9 +1233,8 @@ public class Main {
         System.out.println(transcript);
     }
 
-    // =========================================
-    // INPUT HELPERS
-    // =========================================
+
+    // Input Excenption headler
 
     public static String readText(String message) {
 

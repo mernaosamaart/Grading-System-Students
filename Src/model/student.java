@@ -17,9 +17,11 @@ public class Student extends Person {
     { return Collections.unmodifiableList(registeredCourses); }
     public void registerCourse(Enrollment enrollment)
     {
-        if(enrollment!=null && !registeredCourses.contains(enrollment)) registeredCourses.add(enrollment);
+        if(enrollment!=null && !registeredCourses.contains(enrollment))
+             registeredCourses.add(enrollment);
     }
-    public void removeEnrollment(Enrollment enrollment){ registeredCourses.remove(enrollment); }
+    public void removeEnrollment(Enrollment enrollment)
+    { registeredCourses.remove(enrollment); }
     public double getCourseGrade(String courseCode){
         for(Enrollment e:registeredCourses)
          if(e.getCourse().getCourseCode().equalsIgnoreCase(courseCode)
@@ -28,8 +30,11 @@ public class Student extends Person {
         return -1.0;
     }
     public double getTotalGrades(){
-        double total=0; int count=0;
-        for(Enrollment e:registeredCourses) if(e.getStatus()==enums.EnrollmentStatus.ACTIVE && e.hasAllMarks()){ total+=e.calculateFinalGrade(); count++; }
+        double total=0;
+        int count=0;
+        for(Enrollment e:registeredCourses) 
+            if(e.getStatus()==enums.EnrollmentStatus.ACTIVE && e.hasAllMarks())
+                { total+=e.calculateFinalGrade(); count++; }
         return count==0?0:total;
     }
 }

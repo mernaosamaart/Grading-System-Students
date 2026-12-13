@@ -80,7 +80,8 @@ public class GradingSystem implements StatisticsProvider {
     return false;
     Courses old=courseRepository.getCourseById(code);
     if(old==null||!code.equals(c.getCourseCode()))
-        return false;if(old.getInstructor()!=null)old.getInstructor().removeCourse(old);
+        return false;
+    if(old.getInstructor()!=null)old.getInstructor().removeCourse(old);
     if(c.getInstructor()!=null)c.getInstructor().addCourse(c);
     return courseRepository.editCourse(code,c);} 
 

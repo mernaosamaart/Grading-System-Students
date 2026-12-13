@@ -6,7 +6,8 @@ public class Exam extends Assessment {
     public Exam(String id,String title,double maxMark,double weight,LocalDate date)
     { super(id,title,maxMark,weight); 
         examDate=date; }
-    @Override public AssessmentType getType()
+    @Override 
+    public AssessmentType getType()
     { return AssessmentType.EXAM; }
     public LocalDate getExamDate()
     { return examDate; }

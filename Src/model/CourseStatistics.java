@@ -8,7 +8,8 @@ public class CourseStatistics {
     {
         this.average=average;
         this.highest=highest;
-        this.lowest=lowest;this.passRate=passRate; 
+        this.lowest=lowest;
+        this.passRate=passRate; 
         this.gradeDistribution=Map.copyOf(distribution);
     }
     public double getAverage()

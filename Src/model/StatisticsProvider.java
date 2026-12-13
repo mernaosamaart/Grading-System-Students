@@ -1,2 +1,4 @@
 package Model;
-public interface StatisticsProvider { CourseStatistics getCourseStatistics(String courseCode); }
+public interface StatisticsProvider {
+     CourseStatistics getCourseStatistics(String courseCode); 
+}

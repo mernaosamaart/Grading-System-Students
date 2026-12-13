@@ -8,7 +8,8 @@ public class Instructor extends Person {
     private String department;
     private final List<Courses> coursesTaught = new ArrayList<>();
     public Instructor(String id,String name,String email,String phone,AcademicTitle title,String department){
-        super(id,name,email,phone); this.academicTitle=title;
+        super(id,name,email,phone);
+        this.academicTitle=title;
         this.department=department;
     }
     @Override public String getRole()

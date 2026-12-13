@@ -15,4 +15,12 @@ public class Transcript {
     {return enrollments;} 
     public double getGpa()
     {return gpa;}
+    @Override
+        public String toString() {
+            return "Transcript{" +
+                    "student=" + student +
+                    ", enrollments=" + enrollments +
+                    ", gpa=" + gpa +
+                    '}';
+        }
 }
